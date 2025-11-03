@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snake Playback</title>
+<style>
+  /* Center the canvas and give the page a dark background */
+  body { display: flex; justify-content: center; margin-top: 50px; background: #111; }
+
+  /* Style the canvas with a black background and gray border */
+  canvas { background: #000; border: 2px solid #333; }
+</style>
+</head>
+<body>
+
+<!-- Canvas element where the snake game will be drawn -->
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+<script>
+/* Array of frames that define the snake's movements over time.
+   Each object represents a frame number, the direction key (for reference), 
+   and the numeric direction (ndir) as [x, y]. */
+const frames = [
+{"frame":0,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":1,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":7,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":13,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":23,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":24,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":26,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":29,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":35,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":37,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":39,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":46,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":49,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":50,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":59,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":63,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":64,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":65,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":67,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":69,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":72,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":73,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":75,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":75,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":75,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":76,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":76,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":77,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":78,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":79,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":80,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":81,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":82,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":83,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":84,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":85,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":86,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":88,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":90,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":95,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":96,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":97,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":99,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":100,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":100,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":105,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":119,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":120,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":121,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":123,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":140,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":143,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":151,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":153,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":162,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":165,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":168,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":170,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":174,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":178,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":182,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":184,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":186,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":212,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":215,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":216,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":225,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":246,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":248,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":249,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":255,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":256,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":259,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":262,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":264,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":265,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":266,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":268,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":271,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":272,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":278,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":279,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":282,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":283,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":285,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":286,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":287,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":288,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":289,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":290,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":291,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":292,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":293,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":301,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":306,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":307,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":308,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":309,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":310,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":311,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":313,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":314,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":320,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":332,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":334,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":342,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":345,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":347,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":348,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":348,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":349,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":350,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":350,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":350,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":351,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":352,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":358,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":367,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":368,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":372,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":375,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":377,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":378,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":379,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":381,"key":"Dir 0,-1","ndir":[0,-1]},
+{"frame":382,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":383,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":387,"key":"Dir -1,0","ndir":[-1,0]},
+{"frame":389,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":391,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":393,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":394,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":399,"key":"Dir 1,0","ndir":[1,0]},
+{"frame":400,"key":"Dir 0,1","ndir":[0,1]},
+{"frame":401,"key":"Dir 1,0","ndir":[1,0]}
+];
+
+/* Get the canvas and its drawing context */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+/* Grid size for each cell of the game */
+const grid = 20;
+
+/* Calculate how many columns and rows fit in the canvas */
+const cols = canvas.width / grid;
+const rows = canvas.height / grid;
+
+/* Snake initial state: an array of segments (each with x, y coordinates) */
+let snake = [{x: 5, y: 5}];  
+let snakeLength = 5;  // Initial length of the snake
+
+/* Direction in which the snake moves (x, y) */
+let direction = {x: 0, y: 1};
+
+/* Current frame index to track playback */
+let currentFrame = 0;
+
+/* Initial food position */
+let food = {x: 7, y: 5};
+
+/* Draw function: renders the snake and food on the canvas */
+function draw() {
+  // Clear the canvas
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Draw the food as a red square
+  ctx.fillStyle = "red";
+  ctx.fillRect(food.x * grid, food.y * grid, grid-1, grid-1);
+
+  // Draw the snake segments as lime squares
+  ctx.fillStyle = "lime";
+  snake.forEach(seg => ctx.fillRect(seg.x * grid, seg.y * grid, grid-1, grid-1));
+}
+
+/* Update function: moves the snake, checks collisions, and updates the frame */
+function update() {
+  // Check if there's a frame change for the current frame
+  const frameData = frames.find(f => f.frame === currentFrame);
+  if(frameData) direction = {x: frameData.ndir[0], y: frameData.ndir[1]};
+
+  // Calculate new head position
+  const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+
+  // Wrap the snake around edges (teleport to opposite side)
+  if(head.x < 0) head.x = cols - 1;
+  if(head.x >= cols) head.x = 0;
+  if(head.y < 0) head.y = rows - 1;
+  if(head.y >= rows) head.y = 0;
+
+  // Add the new head to the snake
+  snake.unshift(head);
+
+  // If the snake eats food, increase its length
+  if(head.x === food.x && head.y === food.y) snakeLength++;
+
+  // Remove extra segments to maintain the snake length
+  while(snake.length > snakeLength) snake.pop();
+
+  // Draw the updated state
+  draw();
+
+  // Move to the next frame
+  currentFrame++;
+
+  // Continue playback until the last frame
+  if(currentFrame <= frames[frames.length - 1].frame) setTimeout(update, 100); // 500ms per frame
+}
+
+// Start the animation
+update();
+</script>
+
+</body>
+</html>
